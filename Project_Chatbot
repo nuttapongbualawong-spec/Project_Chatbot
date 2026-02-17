@@ -1,0 +1,97 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <map>
+#include <algorithm> // สำหรับ transform
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+using namespace std;
+
+struct KnowledgeBase {
+    string keyword;   // คำค้นหา เช่น "pizza", "ต้มยำ"
+    string category;  // หมวดหมู่ เช่น "food", "game"
+    string response;  // คำตอบ
+};
+
+string toLowerCase(string str) {
+    string result = str;
+    
+    transform(result.begin(), result.end(), result.begin(), ::tolower);
+    return result;
+}
+
+int main() {
+    
+    #ifdef _WIN32
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+    #endif
+
+    vector<KnowledgeBase> database = {
+
+        {"hello", "greeting", "Hello! How can I help you today?"},
+        {"hi", "greeting", "Hi there! Welcome to our chatbot service."},
+        {"สวัสดี", "greeting", "สวัสดีครับ! มีอะไรให้ผมช่วยไหมครับ?"},
+        {"ทักทาย", "greeting", "ยินดีที่ได้รู้จักครับ ต้องการสอบถามเรื่องอะไรเป็นพิเศษไหม?"},
+
+        {"pizza", "food", "Pizza is an Italian dish. We recommend trying Pepperoni!"},
+        {"food", "food", "We have information about Thai food, Italian food, and Desserts."},
+        {"ต้มยำ", "food", "ต้มยำกุ้งเป็นอาหารไทยยอดนิยม รสชาติเปรี้ยวเผ็ด คุณชอบแบบน้ำข้นหรือน้ำใสครับ?"},
+        {"ผัดไทย", "food", "ผัดไทยเป็นเมนูเส้นยอดนิยมของไทย ชาวต่างชาติชอบมากครับ"},
+        {"หิว", "food", "ถ้าหิว ลองสั่ง Grab หรือดูเมนูแนะนำหมวด 'อาหาร' ของเราไหมครับ?"},
+
+        {"rov", "game", "RoV (Arena of Valor) คือเกม MOBA บนมือถือที่นิยมมากในไทยครับ"},
+        {"mario", "game", "Super Mario เป็นเกมคลาสสิกจาก Nintendo ครับ"},
+        {"game", "game", "We love games too! Do you prefer Action, RPG, or FPS?"},
+        {"เกม", "game", "ในฐานข้อมูลเรามีข้อมูลเกม MOBA และ Console ครับ อยากทราบเกมไหนเป็นพิเศษไหม?"}
+    };
+
+    map<string, string> categoryDescription;
+    categoryDescription["greeting"] = "การทักทายทั่วไป";
+    categoryDescription["food"] = "ข้อมูลเกี่ยวกับเมนูอาหารและร้านแนะนำ";
+    categoryDescription["game"] = "ข้อมูลข่าวสารและเทคนิคการเล่นเกม";
+
+    cout << "--------------------------------------------------------" << endl;
+    cout << "ChatBot System Started (Ready for Thai & English)" << endl;
+    cout << "Type 'exit' or 'ออก' to close the program." << endl;
+    cout << "--------------------------------------------------------" << endl;
+    cout << "Bot: สวัสดีครับ! ถามเรื่อง อาหาร หรือ เกม ได้เลยนะครับ" << endl;
+
+    string userInput;
+    while (true) {
+        cout << "\nYou: ";
+        getline(cin, userInput);
+
+        string processedInput = toLowerCase(userInput);
+
+        if (processedInput == "exit" || processedInput == "ออก") {
+            cout << "Bot: ขอบคุณที่ใช้บริการครับ ไว้เจอกันใหม่!" << endl;
+            break;
+        }
+
+        bool found = false;
+
+        for (const auto& item : database) {
+            
+            if (processedInput.find(item.keyword) != string::npos) {
+                cout << "Bot (" << item.category << "): " << item.response << endl;
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            cout << "Bot: ขอโทษครับ ผมไม่เข้าใจคำว่า \"" << userInput << "\"" << endl;
+            cout << "Bot: ลองถามเกี่ยวกับหมวดหมู่เหล่านี้ดูไหมครับ? :" << endl;
+            
+            for (const auto& cat : categoryDescription) {
+                cout << "     - " << cat.first << " (" << cat.second << ")" << endl;
+            }
+        }
+    }
+
+    return 0;
+}
